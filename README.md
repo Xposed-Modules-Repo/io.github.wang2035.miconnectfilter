@@ -34,7 +34,7 @@ LSPosed（Zygote）模块，过滤小米耳机「妙享连接」发现弹窗：�
 
 ### 配置是怎么送达系统进程的
 
-蓝牙域系统进程被 SELinux 挡住、读不到 `/data/local/tmp` 的配置文件，因此配置走三路冗余：文件 + 广播直发（`ConfigBus`）+ 进程启动时主动拉取，并落盘到各目标应用的私有目录；断联电量快照走同样的通道（文件 + 广播 + 拉取），由蓝牙进程侧的模块记录、其余四处显示侧读取。
+蓝牙域系统进程被 SELinux 挡住，读不到应用私有目录的配置文件，因此配置走文件 + 广播 + 主动拉取三路冗余（`ConfigBus`），并落盘到各目标应用的私有目录；断联电量快照走同样的通道，由蓝牙进程侧的模块记录、其余四处显示侧读取。
 
 ### 构建
 
@@ -60,29 +60,29 @@ Package: `io.github.wang2035.miconnectfilter` (renamed from com.miconnect.filter
 - **Popup background**: set a card background for all devices or per earbud — photos, animated images (GIF / animated WebP), live photos and videos (frames are extracted in-app at the original frame rate and played in the popup); playback mode (loop / play once and hold the last frame / ping-pong), speed and display area are adjustable, with an in-settings preview that plays exactly as configured.
 - **Popup font color**: set per background — System (follows the system dark/light mode) / white / black — applied only to popups using that background, so text stays readable over your image.
 - **Disconnect battery display**: after the earbuds disconnect, the left/right/case battery values are shown, marked "断" (disconnected), in four places — the device fusion center, the notification-center headset card, the Xiaomi earbuds app and the Settings headset page; with a single bud connected the missing parts are still filled in, parts that did not connect this round are not backfilled with stale values, and keeping the values on a full disconnect has its own toggle ("Disconnect battery display" and "Keep battery when fully disconnected" in settings).
-- **Update check**: checks the latest GitHub Release on launch and only prompts when a newer version exists; also checkable manually in settings.
-- **Diagnostic log**: optional; with it off the module emits zero logs. With it on, every popup event's process, entry point, device MAC, verdict and reason are recorded, viewable/clearable/exportable in settings.
-- **No MiLink disabling, no service stopping, no global notification blocking**: only device-carrying popups and notifications are judged, one by one, inside the target processes.
+- **Update check**: on launch, checks GitHub for the latest Release and prompts only when a newer version exists; manual check is also available in settings.
+- **Diagnostic logging**: toggleable; when off, the module emits no logs at all. When on, it records each popup event's process, entry point, device MAC, verdict and reason — viewable, clearable and exportable in settings.
+- **No disabling MiLink, no stopping services, no blanket notification blocking**: verdicts are made per device-carrying popup/notification inside the target processes only.
 
 ### Requirements
 
-- Android 16 / HyperOS 3, Android 17 / HyperOS 4 (both tested). The framework must support libxposed API 102 and Android 17 (e.g. LSPosed 2.x / Vector 2.1+)
-- KernelSU (or another root solution) + LSPosed 2.x (libxposed API 101+)
+- Android 16 / HyperOS 3 or Android 17 / HyperOS 4 (both tested). The framework must support libxposed API 102 and Android 17 (e.g. LSPosed 2.x / Vector 2.1+).
+- KernelSU (or another root solution) + LSPosed 2.x (libxposed API 101+).
 
 ### Usage
 
-1. Install the APK, enable the module in LSPosed, and select all "Recommended" scopes (6 of them: Bluetooth, System UI, the device fusion center, the Xiaomi earbuds app, Settings and the Mi Connect service, so disconnect battery display is complete).
-2. Tap "Restart scoped apps" in settings, or simply reboot.
-3. **Add your own earbuds to the whitelist first** (from the paired list), or strict mode will block your own earbuds' lid-open popup too.
-4. When pairing new earbuds, pause blocking for a few minutes with "Temporary bypass".
+1. Install the APK, enable the module in LSPosed, and select all recommended scopes (6: Bluetooth, System UI, device fusion center, Xiaomi Earbuds app, Settings, Mi Connect service — needed for the full disconnect-battery display).
+2. Tap "Restart scoped apps" in settings, or reboot.
+3. **Add your own earbuds to the whitelist first** (from the paired list), otherwise strict mode blocks your own lid-open popup too.
+4. To pair new earbuds, use "Temporary bypass" to pause blocking for a few minutes.
 
 ### How config reaches system processes
 
-Bluetooth-domain system processes are blocked by SELinux from reading config files in `/data/local/tmp`, so config travels three redundant routes: file + direct broadcast (`ConfigBus`) + pull-on-start, persisted into each target app's private directory; the disconnect-battery snapshot uses the same routes (file + broadcast + pull), recorded by the module in the Bluetooth process and read by the four display sides.
+Bluetooth-domain system processes are blocked by SELinux from reading the app's private config, so config travels three redundant routes — file + broadcast + active pull (`ConfigBus`) — and is persisted into each target app's private directory; the disconnect-battery snapshot uses the same channel, recorded by the module in the Bluetooth process and read by the four display sides.
 
 ### Build
 
-Manual toolchain (kotlinc + aapt2 + d8 + apksigner), see `build.sh`. Core verdict logic has JVM unit tests: `test/FilterCoreTest.kt`.
+Manual toolchain (kotlinc + aapt2 + d8 + apksigner); see `build.sh`. Core verdict logic has JVM unit tests in `test/FilterCoreTest.kt`.
 
 ### Download
 
