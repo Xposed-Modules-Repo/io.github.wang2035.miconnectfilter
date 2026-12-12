@@ -15,7 +15,7 @@ LSPosed（Zygote）模块，过滤小米耳机「妙享连接」发现弹窗：�
 - **名称同步**：读取系统蓝牙别名，在系统里给耳机改过名后，白名单里的名称会自动更新。
 - **弹窗背景**：可给全部设备或某台耳机单独设置弹窗卡片背景，支持照片、动态图（GIF / 动态 WebP）、动态照片与视频（在本应用内按原帧率抽帧后送到弹窗播放）；播放模式（循环 / 播一次停在最后一帧 / 往返）、播放速度、显示区域都可调，背景设置里可按当前设置直接播放预览。
 - **弹窗字体颜色**：每张背景单独设置——系统（跟随系统深色/浅色模式）/ 白字 / 黑字三档，只对贴了该背景的弹窗生效，配合背景图保证文字看得清。
-- **断联电量显示**：耳机断开后，左/右/盒三值电量在四处补显示并标「断」——设备融合中心、通知栏耳机通知卡、小米耳机 app、设置耳机详情页；单耳连接时缺的那部分照常补，本轮没连上的部位不补旧值，全断联时是否保留显示可单独开关（设置页「断联电量显示」与「全断联时保留电量」两个开关）。
+- **断联电量显示**：耳机断开后，左/右/盒三值电量在四处补显示并在值后标「断」——设备融合中心、通知栏耳机通知卡、小米耳机 app、设置耳机详情页；单耳或充电盒单独断开时缺位照常补，本轮没连上的部位不补旧值。可在设置页开关（「断联电量显示」与「全断联时保留电量」两个开关）。
 - **诊断日志**：可开关；关着时模块零日志输出。开着时记录每个弹窗事件的进程、入口、设备 MAC、判定与原因，可在设置页查看/清除/导出。
 - **不禁用 MiLink、不停服务、不做全局通知拦截**：只在目标进程内逐条判定带设备信息的弹窗与通知。
 
@@ -26,7 +26,7 @@ LSPosed（Zygote）模块，过滤小米耳机「妙享连接」发现弹窗：�
 
 ### 使用
 
-1. 安装 APK，在 LSPosed 中启用模块，作用域用「推荐」全选（6 个：蓝牙、系统界面、设备融合中心、小米耳机 app、设置、妙享连接服务，断联电量显示才完整）。
+1. 安装 APK，在 LSPosed 中启用模块，作用域用「推荐」全选（6 个，其中小米耳机 app 与设置为可选，勾了才有对应位置的断联电量显示；不勾不启用、无残留）。
 2. 点设置页「重启作用域应用」，或直接重启手机。
 3. 在设置页把**自己的耳机先加进白名单**（可从已配对列表添加），否则严格模式会连自家耳机的开盖弹窗一起拦。
 4. 需要配对新耳机时，用「临时放行」暂停拦截几分钟。
@@ -58,7 +58,7 @@ Package: `io.github.wang2035.miconnectfilter` (renamed from com.miconnect.filter
 - **Name sync**: reads the system Bluetooth alias, so renamed earbuds get their new name in the whitelist automatically.
 - **Popup background**: set a card background for all devices or per earbud — photos, animated images (GIF / animated WebP), live photos and videos (frames are extracted in-app at the original frame rate and played in the popup); playback mode (loop / play once and hold the last frame / ping-pong), speed and display area are adjustable, with an in-settings preview that plays exactly as configured.
 - **Popup font color**: set per background — System (follows the system dark/light mode) / white / black — applied only to popups using that background, so text stays readable over your image.
-- **Disconnect battery display**: after the earbuds disconnect, the left/right/case battery values are shown, marked "断" (disconnected), in four places — the device fusion center, the notification-center headset card, the Xiaomi earbuds app and the Settings headset page; with a single bud connected the missing parts are still filled in, parts that did not connect this round are not backfilled with stale values, and keeping the values on a full disconnect has its own toggle ("Disconnect battery display" and "Keep battery when fully disconnected" in settings).
+- **Disconnect battery display**: after the earbuds disconnect, the left/right/case battery values are shown, marked "断", in four places — the device fusion center, the notification-center headset card, the Xiaomi earbuds app and the Settings headset page; when one bud or the case disconnects on its own the missing part is filled in, parts that did not connect this round are not backfilled with stale values. Toggleable in settings ("Disconnect battery display" and "Keep battery when fully disconnected").
 - **Diagnostic logging**: toggleable; when off, the module emits no logs at all. When on, it records each popup event's process, entry point, device MAC, verdict and reason — viewable, clearable and exportable in settings.
 - **No disabling MiLink, no stopping services, no blanket notification blocking**: verdicts are made per device-carrying popup/notification inside the target processes only.
 
@@ -69,7 +69,7 @@ Package: `io.github.wang2035.miconnectfilter` (renamed from com.miconnect.filter
 
 ### Usage
 
-1. Install the APK, enable the module in LSPosed, and select all recommended scopes (6: Bluetooth, System UI, device fusion center, Xiaomi Earbuds app, Settings, Mi Connect service — needed for the full disconnect-battery display).
+1. Install the APK, enable the module in LSPosed, and select all recommended scopes (6; the Xiaomi Earbuds app and Settings are optional — tick them for disconnect-battery display in those places; unticked means not enabled, no residue).
 2. Tap "Restart scoped apps" in settings, or reboot.
 3. **Add your own earbuds to the whitelist first** (from the paired list), otherwise strict mode blocks your own lid-open popup too.
 4. To pair new earbuds, use "Temporary bypass" to pause blocking for a few minutes.
